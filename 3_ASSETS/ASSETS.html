@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b10">
+<title>Assets | Kabir vs Tiger 3D</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<script>
+  // Khalid, Sheru and Vehicle use Meshopt compression: enable the decoder before model-viewer loads.
+  self.ModelViewerElement = self.ModelViewerElement || {};
+  self.ModelViewerElement.meshoptDecoderLocation = 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.22.0/meshopt_decoder.js';
+</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #fff; font-family: Arial, sans-serif;
+    background:
+      radial-gradient(ellipse at 12% 12%, #a50e2238 0%, transparent 38%),
+      radial-gradient(ellipse at 88% 78%, #078a4130 0%, transparent 40%),
+      radial-gradient(ellipse at center, #171d24 0%, #080b10 65%, #020304 100%);
+    background-attachment: fixed;
+    padding: 24px 16px 48px;
+  }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 {
+    font-family: 'Orbitron', sans-serif; font-weight: 900; text-transform: uppercase;
+    letter-spacing: 2px; font-size: clamp(1.6rem, 5vw, 3rem); margin: 0 0 6px;
+    text-shadow: 0 0 8px #ff2438, 0 0 24px #ff243855, 0 0 35px #00e85b30;
+  }
+  header p { margin: 0; color: #9aa6a0; font-size: .95rem; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0 24px; }
+  .btn, .chip {
+    font-family: 'Orbitron', sans-serif; font-size: .75rem; font-weight: 700; letter-spacing: .5px;
+    text-transform: uppercase; text-decoration: none; cursor: pointer; color: #d8e8dc;
+    padding: 10px 16px; border-radius: 10px; border: 1px solid #285e3b;
+    background: linear-gradient(145deg, #111a14, #100b0c); transition: .25s;
+  }
+  .chip.active, .chip:hover, .btn:hover {
+    background: linear-gradient(100deg, #00ff55, #baffcb); color: #031007;
+    border-color: #00ff55; box-shadow: 0 0 12px #00ff5555;
+  }
+  .chip[data-f="vehicle"].active, .chip[data-f="vehicle"]:hover { background: linear-gradient(100deg, #ff163d, #ff8a9c); border-color: #ff163d; box-shadow: 0 0 12px #ff163d55; }
+
+  .grid { max-width: 1100px; margin: 0 auto; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card {
+    border-radius: 18px; overflow: hidden; border: 1px solid #ffffff25;
+    background: linear-gradient(145deg, #0d1610f2, #0f0507f2);
+    box-shadow: 0 15px 45px #000000bb, 0 0 25px var(--glow);
+    transition: transform .3s, border-color .3s;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card.hidden { display: none; }
+  model-viewer {
+    width: 100%; height: 320px; background: radial-gradient(circle at 50% 40%, #1b232b, #080b10);
+    --poster-color: transparent; --progress-bar-color: var(--accent);
+  }
+  .body { padding: 16px; }
+  .tag {
+    display: inline-block; font-size: .65rem; font-family: 'Orbitron', sans-serif; letter-spacing: 1px;
+    padding: 3px 9px; border-radius: 99px; border: 1px solid var(--accent); color: var(--accent); margin-bottom: 8px;
+  }
+  .body h2 { font-family: 'Orbitron', sans-serif; margin: 0 0 6px; font-size: 1.25rem; color: var(--accent); }
+  .body p { margin: 0 0 12px; color: #c6d0c9; font-size: .92rem; line-height: 1.5; }
+  .meta { font-size: .78rem; color: #8a968f; margin-bottom: 12px; word-break: break-all; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions .btn { padding: 8px 12px; font-size: .68rem; }
+  .err { display: none; padding: 10px 16px; font-size: .8rem; color: #ffb3bd; background: #ff163d18; border-top: 1px solid #ff163d55; }
+  .card.failed .err { display: block; }
+  footer { text-align: center; margin-top: 28px; color: #6f7b74; font-size: .8rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Game Assets</h1>
+  <p>3D GLB models used in Kabir vs Tiger 3D. Drag to rotate, scroll or pinch to zoom.</p>
+</header>
+
+<div class="toolbar">
+  <a class="btn" href="../index.html">← Home</a>
+  <button class="chip active" data-f="all">All</button>
+  <button class="chip" data-f="character">Characters</button>
+  <button class="chip" data-f="vehicle">Vehicles</button>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<footer>Kabir vs Tiger 3D · Assets</footer>
+
+<script>
+  // ASSETS.html and HEROS folder are both inside 3_ASSETS.
+  const MODEL_DIR = './HEROS/';
+
+  const ASSETS = [
+    { name: 'Kabir',       type: 'character', tag: 'Hero',      file: 'KABIR (2).glb',
+      desc: 'Playable hero. Faces forward at 0° in the arena.',
+      accent: '#ff2e4a', glow: '#ff263830' },
+    { name: 'Tiger (NTR)', type: 'character', tag: 'Hero',      file: 'NTR (2).glb',
+      desc: 'Playable hero. Faces Kabir at 180° in the arena.',
+      accent: '#00ff55', glow: '#00e85b30' },
+    { name: 'Khalid',      type: 'character', tag: 'Character', file: 'khalid (1).glb',
+      desc: 'Character model for the game.',
+      accent: '#ffb02e', glow: '#ffb02e30' },
+    { name: 'Sheru',       type: 'character', tag: 'Character', file: 'sheru (1).glb',
+      desc: 'Character model for the game.',
+      accent: '#c77dff', glow: '#c77dff30' },
+    { name: 'War Vehicle', type: 'vehicle',   tag: 'Vehicle',   file: 'vehicle (1).glb',
+      desc: 'Armoured war vehicle model for battles.',
+      accent: '#4cc9ff', glow: '#4cc9ff30' }
+  ];
+
+  const FILE_MODE = location.protocol === 'file:';
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = ASSETS.map(a => {
+    const src = MODEL_DIR + encodeURIComponent(a.file);
+    return `
+    <article class="card" data-type="${a.type}" style="--accent:${a.accent};--glow:${a.glow}">
+      <model-viewer ${FILE_MODE ? '' : `src="${src}"`} alt="${a.name} 3D model" camera-controls auto-rotate
+        auto-rotate-delay="1500" shadow-intensity="1" environment-image="neutral"
+        exposure="1.1" loading="lazy" reveal="auto"></model-viewer>
+      <div class="err">Could not load <b>${a.file}</b>. ${FILE_MODE ? 'Run make_glb_js.py once (creates HEROS_JS), or open via http://.' : 'Check that it is in <b>' + MODEL_DIR + '</b>.'}</div>
+      <div class="body">
+        <span class="tag">${a.tag}</span>
+        <h2>${a.name}</h2>
+        <p>${a.desc}</p>
+        <div class="meta">${MODEL_DIR + a.file}</div>
+        <div class="actions">
+          <a class="btn" href="${src}" download>⬇ Download GLB</a>
+          <button class="btn" data-rotate>⟳ Auto-rotate</button>
+          <button class="btn" data-reset>Reset view</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  grid.querySelectorAll('.card').forEach(card => {
+    const mv = card.querySelector('model-viewer');
+    mv.addEventListener('error', () => card.classList.add('failed'));
+    card.querySelector('[data-rotate]').onclick = () => { mv.autoRotate = !mv.autoRotate; };
+    card.querySelector('[data-reset]').onclick = () => { mv.cameraOrbit = 'auto auto auto'; mv.fieldOfView = 'auto'; };
+  });
+
+  // file:// preview: load models from HEROS_JS/*.js (made by make_glb_js.py), one after another.
+  function b64ToBlobUrl(b64) {
+    const bin = atob(b64), len = bin.length, bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+  }
+  if (FILE_MODE) {
+    const cards = [...grid.children];
+    const show = (card, url) => {
+      card.querySelector('model-viewer').src = url;
+      card.querySelector('a[download]').href = url;
+    };
+    // 1) try reading the GLB directly (works in some editor WebViews)
+    const viaXHR = (a) => new Promise((res, rej) => {
+      const x = new XMLHttpRequest();
+      x.open('GET', MODEL_DIR + encodeURIComponent(a.file));
+      x.responseType = 'arraybuffer';
+      x.onload = () => (x.response && x.response.byteLength) ? res(URL.createObjectURL(new Blob([x.response], { type: 'model/gltf-binary' }))) : rej();
+      x.onerror = rej;
+      try { x.send(); } catch (e) { rej(e); }
+    });
+    // 2) fallback: HEROS_JS/<name>.js made by make_glb_js.py
+    const viaScript = (a) => new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './HEROS_JS/' + encodeURIComponent(a.file) + '.js';
+      sc.onload = () => {
+        const b64 = window.GLB_B64 && window.GLB_B64[a.file];
+        sc.remove();
+        if (!b64) return rej();
+        delete window.GLB_B64[a.file];
+        res(b64ToBlobUrl(b64));
+      };
+      sc.onerror = () => { sc.remove(); rej(); };
+      document.head.appendChild(sc);
+    });
+    (async () => {
+      for (let i = 0; i < ASSETS.length; i++) {
+        try { show(cards[i], await viaXHR(ASSETS[i])); }
+        catch (e1) {
+          try { show(cards[i], await viaScript(ASSETS[i])); }
+          catch (e2) { cards[i].classList.add('failed'); }
+        }
+      }
+    })();
+  }
+
+  document.querySelectorAll('.chip').forEach(chip => chip.onclick = () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    const f = chip.dataset.f;
+    grid.querySelectorAll('.card').forEach(c => c.classList.toggle('hidden', f !== 'all' && c.dataset.type !== f));
+  });
+</script>
+</body>
+</html>
